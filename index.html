@@ -712,6 +712,37 @@ function beep(freq,dur,type='square',vol=0.05){
   o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+dur);
 }
 
+/* ---------- creepy stomp screams ---------- */
+let screamBus;
+function screamSound(ctx, out, pitch, dur){
+  const t = ctx.currentTime, env = ctx.createGain(), shaper = ctx.createWaveShaper();
+  shaper.curve = Float32Array.from({length:256}, (_,i) => Math.tanh((i/128-1)*5));   // raspy throat
+  env.gain.setValueAtTime(0.001,t); env.gain.exponentialRampToValueAtTime(0.5,t+0.08);
+  env.gain.setValueAtTime(0.5,t+dur*0.7); env.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  for (const f of [850,1900,3100]) {                                                 // mouth shape
+    const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = f; band.Q.value = 3.5;
+    shaper.connect(band); band.connect(env);
+  }
+  const shake = ctx.createOscillator(), depth = ctx.createGain();                    // trembling voice
+  shake.frequency.value = 17+Math.random()*14; depth.gain.value = pitch*0.09; shake.connect(depth);
+  const voices = [1,1.06,0.497].map(k => {
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(pitch*k*0.55,t); o.frequency.exponentialRampToValueAtTime(pitch*k*1.35,t+dur*0.25);
+    o.frequency.exponentialRampToValueAtTime(pitch*k*0.35,t+dur);
+    depth.connect(o.frequency); o.connect(shaper); return o;
+  });
+  const hiss = ctx.createBufferSource(), buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate*dur), ctx.sampleRate);
+  buf.getChannelData(0).forEach((_,i,a) => a[i] = (Math.random()*2-1)*0.35);
+  hiss.buffer = buf; hiss.connect(shaper);
+  for (const n of [shake,hiss,...voices]) { n.start(t); n.stop(t+dur); }
+  env.connect(out);
+}
+function scream(){ // only used while you're being stomped
+  if (!ac) return;
+  if (!screamBus) { screamBus = ac.createDynamicsCompressor(); screamBus.connect(ac.destination); } // stops it getting painfully loud
+  screamSound(ac, screamBus, 560+Math.random()*300, 0.95);
+}
+
 /* ---------- caught, stomp animation, respawn ---------- */
 let state = 'play', stompT = 0, grace = 0, lastStomp = -1, caughtBy = null, needSpawn = 3;
 const stompers = [makeGrabber(), makeMonster()]; stompers.forEach(s => s.root.visible = false);
@@ -730,6 +761,7 @@ function caught(i){
   if (conns.length && !isHost) conns[0].send({t:'caught', i});
   caughtBy.root.visible = false; stomper.root.visible = true; caughtText.visible = true;
   vel.set(0,0,0); history.length = 0;
+  scream();
   const head = headWorld(); head.y = 0.4; rig.position.add(head.clone().sub(headWorld())); rig.updateMatrixWorld(true);
   const fwd = camera.getWorldDirection(V()).setY(0).normalize();
   if (!renderer.xr.isPresenting) pitch = 0.3;
@@ -744,7 +776,7 @@ function stompStep(dt){
   const leg = stomper.legs[1];
   const lift = cycle < 0.7 ? Math.sin(cycle/0.7*Math.PI/2) : Math.max(0, 1-(cycle-0.7)/0.12);
   leg.rotation.x = -1.0; leg.position.set(0.35, 0.9+lift*0.4, 0.37-lift*0.6); // foot drops onto your face
-  if (cycle > 0.82 && lastStomp !== n) { lastStomp = n; beep(120,0.35,'sawtooth',0.4); hands.forEach(h=>buzz(h,1,200)); flash.material.opacity = 0.6; }
+  if (cycle > 0.82 && lastStomp !== n) { lastStomp = n; if (n) scream(); beep(120,0.35,'sawtooth',0.4); hands.forEach(h=>buzz(h,1,200)); flash.material.opacity = 0.6; }
   flash.material.opacity = Math.max(0, flash.material.opacity - dt*2);
   if (stompT > 3) {
     state = 'play'; grace = 2; stomper.root.visible = false; caughtBy.root.visible = true; caughtText.visible = false; flash.material.opacity = 0;
@@ -817,7 +849,7 @@ renderer.setAnimationLoop(() => {
   sendNet(dt);
   renderer.render(scene,camera);
 });
-window.__game = {rig, camera, monsters, press, hands, me, get state(){return state}, spawn, vrMove, moveBody};
+window.__game = {screamSound,scream,audio,rig, camera, monsters, press, hands, me, get state(){return state}, spawn, vrMove, moveBody};
 </script>
 </body>
 </html>
