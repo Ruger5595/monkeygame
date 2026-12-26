@@ -12,7 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
-<div id="help"><b>Monkey Factory VR</b><br>VR: press "Enter VR". Push off floors and walls with your hands. Right stick turns. A = head lamp (F on PC). Touch the computer keys with your hands.<br>PC test: click to look, WASD move, Space jump, click keys on the computer.</div>
+<div id="help"><b>Monkey Factory VR</b><br>VR: press "Enter VR". Push off floors and walls with your hands. Right stick turns. Fingers: B/Y thumb, trigger index, grip middle. A = head lamp (F on PC). Touch the computer keys with your hands.<br>PC test: click to look, WASD move, Space jump, click keys on the computer.</div>
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -26,8 +26,8 @@ renderer.xr.enabled = true;
 document.body.append(renderer.domElement, VRButton.createButton(renderer));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1a1d22);
-scene.fog = new THREE.Fog(0x1a1d22, 18, 55);
-const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.05, 100);
+scene.fog = new THREE.Fog(0x1a1d22, 25, 95);
+const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.05, 140);
 const rig = new THREE.Group();
 rig.add(camera); scene.add(rig);
 addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
@@ -54,7 +54,7 @@ function textPlane(text,w,h,color='#fff',bg='#222'){
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({map:t}));
 }
 // factory floor and outer walls
-box(0,-0.5,-6, 34,1,42, 0x55575c);
+box(0,-0.5,-21, 62,1,72, 0x55575c);
 // rotted wood planks, painted once on a canvas (one tile covers 4m x 4m)
 const woodCanvas = (() => {
   const S = 1024, W = S/10, c = document.createElement('canvas'); c.width = c.height = S;
@@ -104,11 +104,11 @@ function rottedWood(rx,ry){
   t.offset.set(Math.random(), 0);
   return new THREE.MeshPhongMaterial({map:t, bumpMap:t, bumpScale:4, shininess:12, specular:0x1a140e});
 }
-const longWall = rottedWood(10,2.5), endWall = rottedWood(8,2.5);
-box(-16.5,5,-6, 1,10,42, 0x6b4a3a).material = longWall;
-box( 16.5,5,-6, 1,10,42, 0x6b4a3a).material = longWall;
-box(0,5,-26.5, 34,10,1, 0x6b4a3a).material = endWall;
-box(0,5,14.5, 34,10,1, 0x6b4a3a).material = endWall;
+const longWall = rottedWood(18,2.5), endWall = rottedWood(15.5,2.5);
+box(-30.5,5,-21, 1,10,72, 0x6b4a3a).material = longWall;
+box( 30.5,5,-21, 1,10,72, 0x6b4a3a).material = longWall;
+box(0,5,-56.5, 62,10,1, 0x6b4a3a).material = endWall;
+box(0,5,14.5, 62,10,1, 0x6b4a3a).material = endWall;
 // lobby walls (with the doorway), same rotted wood
 const sideWall = rottedWood(2,1), frontWall = rottedWood(0.875,1), doorTop = rottedWood(0.75,0.35);
 box(-5,2,10, 0.4,4,8, 0).material = sideWall;
@@ -117,15 +117,15 @@ box(-3.25,2,6, 3.5,4,0.4, 0).material = frontWall;
 box( 3.25,2,6, 3.5,4,0.4, 0).material = frontWall;
 box(0,3.3,6, 3,1.4,0.4, 0).material = doorTop;
 box(0,2,13.98, 9.6,4,0.04, 0, false).material = rottedWood(2.4,1);
-box(0,10.5,-6, 34,1,42, 0x2b2b30);
+box(0,10.5,-21, 62,1,72, 0x2b2b30);
 // heavy timber posts and beams you can grab, plus damp rot creeping up from the floor
-const timber = rottedWood(0.12,2), beam = rottedWood(8,0.12);
+const timber = rottedWood(0.12,2), beam = rottedWood(17,0.12);
 for (const s of [-1,1]) {
-  for (let z=-24; z<=12; z+=6) box(s*15.85,5,z, 0.3,10,0.35, 0).material = timber;
-  for (const y of [3,7]) box(s*15.9,y,-6, 0.2,0.3,40, 0).material = beam;
+  for (let z=-54; z<=12; z+=6) box(s*29.85,5,z, 0.3,10,0.35, 0).material = timber;
+  for (const y of [3,7]) box(s*29.9,y,-21, 0.2,0.3,70, 0).material = beam;
 }
-for (let x=-12; x<=12; x+=6) box(x,5,-25.85, 0.35,10,0.3, 0).material = timber;
-for (const y of [3,7]) box(0,y,-25.9, 32,0.3,0.2, 0).material = beam;
+for (let x=-24; x<=24; x+=6) box(x,5,-55.85, 0.35,10,0.3, 0).material = timber;
+for (const y of [3,7]) box(0,y,-55.9, 60,0.3,0.2, 0).material = beam;
 for (const x of [-4.75,4.75]) for (const z of [6.3,13.8]) box(x,2,z, 0.18,4,0.18, 0, false).material = timber;
 for (const x of [-1.62,1.62]) box(x,1.3,6, 0.24,2.6,0.52, 0, false).material = timber;   // door frame
 box(0,2.68,6, 3.48,0.22,0.52, 0, false).material = beam;
@@ -139,7 +139,7 @@ function damp(x,z,width,angle){
   const m = new THREE.Mesh(new THREE.PlaneGeometry(width,1.8), new THREE.MeshLambertMaterial({map:t, transparent:true, depthWrite:false}));
   m.position.set(x,0.9,z); m.rotation.y = angle; scene.add(m);
 }
-damp(-15.98,-6,40,Math.PI/2); damp(15.98,-6,40,-Math.PI/2); damp(0,-25.98,32,0);
+damp(-29.98,-21,70,Math.PI/2); damp(29.98,-21,70,-Math.PI/2); damp(0,-55.98,60,0);
 // lobby (safe room) with a doorway
 box(0,4.15,10, 10.4,0.3,8.4, 0x24566f);
 box(0,0.005,10, 9.6,0.01,7.6, 0x8a6d4b, false);
@@ -164,8 +164,27 @@ for (const [x,z] of [[-13,-2],[12,-22],[-6,-23]]) { // machines with chimneys
   box(x,1.2,z, 3,2.4,2.4, 0x4f6b52); box(x+0.7,3.6,z, 0.7,2.4,0.7, 0x333333);
   box(x-0.7,1.8,z+1.22, 0.4,0.4,0.05, 0xffaa22, false);
 }
-for (const y of [6,7]) box(0,y,-25.6, 32,0.35,0.35, 0x9a3b2e, false);
+for (const y of [6,7]) box(0,y,-55.6, 60,0.35,0.35, 0x9a3b2e, false);
 for (const [x,z] of [[-8,-5],[8,-5],[0,-17],[0,10]]) box(x, z>0?3.95:9.9, z, 1.4,0.08,1.4, 0xfff3c0, false);
+
+// the far half of the factory
+for (const [x,z,n] of [[-22,-6,1.6],[-20.4,-6,1],[21,2,1.8],[18,-26,2],[-24,-28,1.5],[-5,-31,1.8],[-3.2,-31,1],[7,-37,1.4],[-17,-44,2.2],[24,-46,1.6],[2,-48,1.2],[14,-52,1.8]]) crate(x,z,n);
+for (const [x,z] of [[-22,-18],[21,-16],[-10,-38],[14,-32]]) {       // catwalks with crate steps
+  box(x,3,z, 8,0.3,5, 0x8b8f96);
+  for (const dx of [-3.7,3.7]) for (const dz of [-2.2,2.2]) box(x+dx,1.5,z+dz, 0.35,3,0.35, 0x777b80);
+  crate(x-4.8,z,1.5);
+}
+box(0,4,-43, 36,0.35,1.4, 0x8b8f96);
+for (const x of [-18,18]) for (const z of [-13,-27,-41]) box(x,5,z, 0.8,10,0.8, 0xc9a227);
+for (const [x,z] of [[0,-28],[-20,-36],[19,-38],[0,-51]]) {           // more conveyor belts
+  box(x,0.4,z, 8,0.8,1.6, 0x3b3f46);
+  for (let dx=-3.5;dx<=3.5;dx+=1) box(x+dx,0.83,z, 0.15,0.06,1.6, 0x111111, false);
+}
+for (const [x,z] of [[-26,-12],[26,-24],[-25,-52],[25,-54],[8,-18],[-8,-49]]) { // more machines
+  box(x,1.2,z, 3,2.4,2.4, 0x4f6b52); box(x+0.7,3.6,z, 0.7,2.4,0.7, 0x333333);
+  box(x-0.7,1.8,z+1.22, 0.4,0.4,0.05, 0xffaa22, false);
+}
+for (const x of [-18,0,18]) for (const z of [-12,-30,-46]) box(x,9.9,z, 1.4,0.08,1.4, 0xfff3c0, false);
 
 /* ---------- monkey model: one big eye, medium head ---------- */
 const sphere = (r,color,parent,x=0,y=0,z=0,material) => {
@@ -222,14 +241,35 @@ function makeMonkey(){
   const uv = tail.attributes.uv; for (let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*5, uv.getY(i));
   furry(body, mergeGeometries([ball(0.2,1,1.2,0.85), tail]), fur.color, 0.05);
   furry(body, ball(0.14,0.9,1.1,0.7,0,-0.01,-0.11), tan, 0.02);          // soft belly fuzz
-  const hands = [], arms = [];
+  const hands = [], arms = [], fingers = [];
+  const gray = new THREE.MeshLambertMaterial({color:0x8b8e94});
   for (let i=0;i<2;i++){
     const h = new THREE.Group(); root.add(h); hands.push(h);
-    furry(h, ball(0.07,1,0.75,1.2), fur.color, 0.024);
-    for (let f=-1;f<=1;f++) sphere(0.024,0xd9b38c,h,f*0.045,-0.005,-0.098);
+    h.add(new THREE.Mesh(ball(0.068,1.05,0.55,1.15), gray));             // gray palm
+    const side = i ? -1 : 1;                      // which side the thumb is on
+    const digit = (x,z,long) => {                 // two bones with a knuckle each
+      const base = new THREE.Group(); base.position.set(x,-0.005,z); base.rotation.order = 'YXZ'; h.add(base);
+      const tip = new THREE.Group(); tip.position.z = -long; base.add(tip);
+      for (const [bone,material] of [[base,gray],[tip,gray]]) {
+        const seg = new THREE.Mesh(new THREE.CapsuleGeometry(0.023,long,4,10), material);
+        seg.rotation.x = Math.PI/2; seg.position.z = -long/2; bone.add(seg);
+      }
+      return [base,tip];
+    };
+    fingers.push([digit(side*0.06,-0.01,0.052), digit(side*0.028,-0.07,0.062), digit(-side*0.03,-0.07,0.065)]); // thumb, index, middle
     const a = furry(root, hairUV(new THREE.CylinderGeometry(0.047,0.038,1,12,6,true), 0.27, 0.45), fur.color, 0.035); arms.push(a);
   }
-  return {root,head,body,hands,arms,fur};
+  const monkey = {root,head,body,hands,arms,fur,fingers,curl:[[0,0,0],[0,0,0]]};
+  setCurl(monkey,0,[0,0,0]); setCurl(monkey,1,[0,0,0]);
+  return monkey;
+}
+function setCurl(m,i,c){ // 0 = straight, 1 = fully bent
+  m.curl[i] = c;
+  const side = i ? -1 : 1;
+  m.fingers[i].forEach(([base,tip],f) => {
+    base.rotation.x = -c[f]*(f ? 1.35 : 0.8); tip.rotation.x = -c[f]*(f ? 1.5 : 1.1);
+    base.rotation.y = f ? 0 : -side*(0.9-c[f]*0.6);
+  });
 }
 const UP = V(0,1,0);
 function poseArms(m){
@@ -259,12 +299,32 @@ applyColor();
 /* ---------- computer ---------- */
 const pc = new THREE.Group();
 pc.position.set(-2.6,0,9); pc.lookAt(0,0,11); scene.add(pc);
-box(0,0.12,-0.1, 1.5,0.24,0.3, 0x333844, false, pc);
-box(0,1.18,-0.18, 1.45,0.72,0.08, 0x111111, false, pc);
+// desk
+box(0,0.19,-0.12, 2.3,0.06,0.75, 0x6a4a30, false, pc);
+for (const x of [-1.08,1.08]) for (const z of [-0.43,0.19]) box(x,0.08,z, 0.07,0.16,0.07, 0x3a281a, false, pc);
+// monitor: beige case, dark bezel, neck and foot
+box(0,1.27,-0.3, 1.36,0.76,0.14, 0xcfc6ae, false, pc);
+box(0,1.29,-0.225, 1.25,0.63,0.02, 0x1b1b1b, false, pc);
+box(0,0.56,-0.38, 0.2,0.68,0.08, 0xb8af98, false, pc);
+box(0,0.24,-0.33, 0.55,0.04,0.3, 0xb8af98, false, pc);
+box(0.58,0.93,-0.225, 0.03,0.03,0.02, 0x44ff66, false, pc);                  // power light
+// tower with disk drive, buttons and vents
+box(0.93,0.55,-0.22, 0.28,0.66,0.46, 0xcfc6ae, false, pc);
+box(0.93,0.76,0.012, 0.2,0.035,0.01, 0x222222, false, pc);
+box(0.93,0.69,0.012, 0.2,0.035,0.01, 0x222222, false, pc);
+box(0.93,0.6,0.012, 0.05,0.05,0.015, 0x44ff66, false, pc);
+for (let i=0;i<5;i++) box(0.93,0.5-i*0.035,0.012, 0.19,0.012,0.008, 0x55503f, false, pc);
+// mouse, mat and cable
+box(-0.95,0.225,0.02, 0.3,0.01,0.26, 0x223355, false, pc);
+const mouse = sphere(0.06,0xcfc6ae,pc,-0.95,0.26,0.02); mouse.scale.set(0.85,0.55,1.3);
+box(-0.95,0.235,-0.2, 0.012,0.012,0.35, 0x222222, false, pc);
+// tilted keyboard: the keys live on this
+const keyboard = new THREE.Group(); keyboard.position.set(0,0.575,0.05); keyboard.rotation.x = -0.45; pc.add(keyboard);
+box(0,0,-0.005, 1.34,0.72,0.05, 0xb8af98, false, keyboard);
 const screenCanvas = document.createElement('canvas'); screenCanvas.width = 700; screenCanvas.height = 330;
 const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace;
-const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.36,0.64), new THREE.MeshBasicMaterial({map:screenTex}));
-screen.position.set(0,1.18,-0.135); pc.add(screen);
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.19,0.56), new THREE.MeshBasicMaterial({map:screenTex}));
+screen.position.set(0,1.29,-0.212); pc.add(screen);
 let typed = '', field_ = 'CODE', status = 'Offline', roomName = 'none';
 function drawScreen(){
   const g = screenCanvas.getContext('2d');
@@ -280,8 +340,8 @@ function drawScreen(){
 const keys = [];
 function key(label,x,y,w=0.105,color='#333a48'){
   const k = textPlane(label,w,0.09,'#fff',color);
-  k.position.set(x,y,0.07); pc.add(k);
-  box(x,y,0.045, w,0.09,0.04, 0x222222, false, pc);
+  k.position.set(x,y-0.575,0.067); keyboard.add(k);
+  box(x,y-0.575,0.042, w,0.09,0.046, 0x2a2a2a, false, keyboard);   // raised keycap
   k.userData = {label, w, inside:[false,false]}; keys.push(k);
 }
 ['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach((row,r) => [...row].forEach((ch,i) => key(ch, (i-(row.length-1)/2)*0.12, 0.74-r*0.11)));
@@ -358,13 +418,15 @@ function updateOther(d){
   o.m.body.rotation.y = new THREE.Euler().setFromQuaternion(o.m.head.quaternion,'YXZ').y;
   o.m.hands[0].position.fromArray(d.l); o.m.hands[1].position.fromArray(d.r);
   o.m.fur.color.copy(colorOf(d.c)); poseArms(o.m);
-  o.m.root.scale.y = 1;
+  if (d.hq) d.hq.forEach((q,i) => { o.m.hands[i].quaternion.fromArray(q); setCurl(o.m,i,d.f[i]); });
+  if (d.x && o.m.root.visible) gib(o.head);
+  o.m.root.visible = !d.x;
 }
 function removeOther(id){ const o = others.get(id); if (o) { scene.remove(o.m.root); others.delete(id); } }
 let netTimer = 0;
 function sendNet(dt){
   netTimer += dt; if (netTimer < 1/15 || !conns.length) return; netTimer = 0;
-  const msg = {t:'p', id:peer.id, h:me.head.position.toArray(), q:me.head.quaternion.toArray(), l:me.hands[0].position.toArray(), r:me.hands[1].position.toArray(), c:myColor};
+  const msg = {t:'p', id:peer.id, h:me.head.position.toArray(), q:me.head.quaternion.toArray(), l:me.hands[0].position.toArray(), r:me.hands[1].position.toArray(), c:myColor, x:!me.root.visible, hq:me.hands.map(h=>h.quaternion.toArray()), f:me.curl};
   const ms = isHost && {t:'m', m:monsters.map(m => [m.root.position.x, m.root.position.z, m.root.rotation.y])};
   for (const c of conns) if (c.open) { c.send(msg); if (ms) c.send(ms); }
 }
@@ -552,8 +614,8 @@ function makeGrabber(){
   scene.add(root);
   return {root,legs,busy:0,target:V(),t:Math.random()*9};
 }
-const monsters = [makeGrabber(), makeMonster(), makeMonster()];
-monsters.forEach((m,i) => m.root.position.set([-10,0,10][i],0,[-19,-21,-18][i]));
+const monsters = [makeGrabber(), makeMonster(), makeMonster(), makeGrabber(), makeMonster()];
+monsters.forEach((m,i) => m.root.position.set([-10,0,10,-20,20][i],0,[-19,-23,-18,-47,-42][i]));
 const inLobby = p => Math.abs(p.x) < 5 && p.z > 6;
 function updateMonsters(dt){
   const players = [me.head.position, ...[...others.values()].map(o=>o.head)].filter(p => !inLobby(p) && p.y < 2.6);
@@ -567,7 +629,7 @@ function updateMonsters(dt){
     for (const q of players) { const d = Math.hypot(q.x-p.x, q.z-p.z); if (d<best) { best = d; goal = q; } }
     const speed = goal ? 2.3 : 1.1;
     if (!goal) {
-      if (Math.hypot(m.target.x-p.x, m.target.z-p.z) < 1.2 || Math.random() < dt*0.12) m.target.set(Math.random()*28-14, 0, Math.random()*27-24);
+      if (Math.hypot(m.target.x-p.x, m.target.z-p.z) < 1.2 || Math.random() < dt*0.12) m.target.set(Math.random()*56-28, 0, Math.random()*57-54);
       goal = m.target;
     }
     const a = Math.atan2(goal.x-p.x, goal.z-p.z);
@@ -576,8 +638,8 @@ function updateMonsters(dt){
       if (b.max.y < 0.2 || b.min.y > 2) continue;
       pushOut(p.setY(0.9), 0.65, b); p.y = 0;
     }
-    p.x = THREE.MathUtils.clamp(p.x,-15,15);
-    p.z = THREE.MathUtils.clamp(p.z,-25,13);
+    p.x = THREE.MathUtils.clamp(p.x,-29,29);
+    p.z = THREE.MathUtils.clamp(p.z,-55,13);
     if (p.z > 4.8 && Math.abs(p.x) < 6) p.z = 4.8; // the lobby is off limits
     m.legs.forEach((l,i)=>l.rotation.x = Math.sin(m.t*speed*3+i*Math.PI)*0.45);
   }
@@ -750,13 +812,44 @@ let stomper = stompers[1];
 const flash = new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12), new THREE.MeshBasicMaterial({color:0x550000, transparent:true, opacity:0, side:THREE.BackSide, depthTest:false}));
 flash.renderOrder = 10; camera.add(flash);
 const caughtText = textPlane('STOMPED!',0.6,0.14,'#ff4444','#000'); caughtText.position.set(0,0.05,-0.9); caughtText.material.depthTest = false; caughtText.renderOrder = 11; caughtText.visible = false; camera.add(caughtText);
+// ---- splat! the monkey bursts into blood and guts ----
+const gibs = [];
+const dropGeo = new THREE.SphereGeometry(0.025,6,5), chunkGeo = new THREE.IcosahedronGeometry(0.07,0),
+  gutGeo = new THREE.TorusGeometry(0.09,0.028,8,16,4.5), splatGeo = new THREE.CircleGeometry(1,24);
+const gutMat = new THREE.MeshPhongMaterial({color:0xb04a55, shininess:110});
+function gib(at){
+  const add = (geo,material,speed,size) => {
+    const m = new THREE.Mesh(geo,material); m.position.copy(at); m.scale.setScalar(size); scene.add(m);
+    const a = Math.random()*6.28, out = Math.random()*speed;
+    gibs.push({m, v:V(Math.cos(a)*out, 1+Math.random()*speed, Math.sin(a)*out), spin:Math.random()*12-6, life:6+Math.random()*2});
+  };
+  for (let i=0;i<90;i++) add(dropGeo, blood, 3, 0.5+Math.random()*1.3);
+  for (let i=0;i<14;i++) add(chunkGeo, i%4 ? meat : bone, 2.4, 0.5+Math.random());
+  for (let i=0;i<7;i++) add(gutGeo, gutMat, 2, 0.8+Math.random()*0.6);
+  for (let i=0;i<9;i++) {                                   // puddles on the floor
+    const m = new THREE.Mesh(splatGeo, blood), r = i ? 0.06+Math.random()*0.18 : 0.6;
+    m.position.set(at.x+(i?Math.random()*2-1:0), 0.02+i*0.001, at.z+(i?Math.random()*2-1:0));
+    m.rotation.x = -Math.PI/2; m.scale.setScalar(r); scene.add(m); gibs.push({m, life:12});
+  }
+  beep(260,0.5,'sawtooth',0.3); beep(70,0.6,'square',0.4);
+}
+function updateGibs(dt){
+  for (let i=gibs.length-1;i>=0;i--) {
+    const g = gibs[i];
+    if ((g.life -= dt) < 0) { scene.remove(g.m); gibs.splice(i,1); continue; }
+    if (!g.v) continue;
+    g.v.y -= 9.8*dt; g.m.position.addScaledVector(g.v,dt); g.m.rotation.x += g.spin*dt; g.m.rotation.z += g.spin*dt*0.7;
+    if (g.m.position.y < 0.04) { g.m.position.y = 0.04; g.v = null; }      // lands and stays
+  }
+}
 function spawn(){
+  me.root.visible = true;
   rig.position.add(V((Math.random()-0.5)*1.5, 0.6, 11).sub(headWorld())); rig.updateMatrixWorld(true);
   vel.set(0,0,0); history.length = 0;
   hands.forEach(h => { h.planted = false; h.pos.copy(headWorld()); });
 }
 function caught(i){
-  state = 'stomped'; stomper = stompers[i===0?0:1]; stompT = 0; lastStomp = -1; caughtBy = monsters[i];
+  state = 'stomped'; stomper = stompers[i===0||i===3?0:1]; stompT = 0; lastStomp = -1; caughtBy = monsters[i];
   monsters[i].busy = 4;
   if (conns.length && !isHost) conns[0].send({t:'caught', i});
   caughtBy.root.visible = false; stomper.root.visible = true; caughtText.visible = true;
@@ -776,7 +869,12 @@ function stompStep(dt){
   const leg = stomper.legs[1];
   const lift = cycle < 0.7 ? Math.sin(cycle/0.7*Math.PI/2) : Math.max(0, 1-(cycle-0.7)/0.12);
   leg.rotation.x = -1.0; leg.position.set(0.35, 0.9+lift*0.4, 0.37-lift*0.6); // foot drops onto your face
-  if (cycle > 0.82 && lastStomp !== n) { lastStomp = n; if (n) scream(); beep(120,0.35,'sawtooth',0.4); hands.forEach(h=>buzz(h,1,200)); flash.material.opacity = 0.6; }
+  if (cycle > 0.82 && lastStomp !== n) { lastStomp = n; if (n) scream(); else { // pop! then pull your view back so you can see the mess
+    me.root.visible = false; gib(headWorld());
+    const back = V(stomper.root.position.x,0,stomper.root.position.z).sub(headWorld().setY(0)).normalize().multiplyScalar(-1.5);
+    rig.position.add(back.setY(1)); rig.updateMatrixWorld(true);
+    if (!renderer.xr.isPresenting) pitch = -0.25;
+  } beep(120,0.35,'sawtooth',0.4); hands.forEach(h=>buzz(h,1,200)); flash.material.opacity = 0.6; }
   flash.material.opacity = Math.max(0, flash.material.opacity - dt*2);
   if (stompT > 3) {
     state = 'play'; grace = 2; stomper.root.visible = false; caughtBy.root.visible = true; caughtText.visible = false; flash.material.opacity = 0;
@@ -808,12 +906,25 @@ function checkLampButton(){
 /* ---------- main loop ---------- */
 renderer.xr.addEventListener('sessionstart', () => { audio(); document.getElementById('help').hidden = true; needSpawn = 10; });
 renderer.xr.addEventListener('sessionend', () => { camera.position.set(0,0,0); rig.rotation.y = 0; needSpawn = 3; });
+const gripOffset = [-1,1].map((s) => { // left, right
+  const x = V(0,0,s), y = V(s,0,0), z = V(0,1,0);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+});
+function updateFingers(dt){
+  hands.forEach((h,i) => {
+    const b = h.source?.gamepad?.buttons;
+    // thumb = B (Y on the left), index = trigger, middle = grip. PC test keys: B, T, G
+    const want = renderer.xr.isPresenting ? [b?.[5]?.pressed ? 1 : 0, b?.[0]?.value || 0, b?.[1]?.value || 0]
+                                          : [down.KeyB?1:0, down.KeyT?1:0, down.KeyG?1:0];
+    setCurl(me, i, me.curl[i].map((c,f) => c+(want[f]-c)*Math.min(1,dt*18)));
+  });
+}
 function updateMe(){
   const head = headWorld(), q = camera.getWorldQuaternion(new THREE.Quaternion());
   const heading = new THREE.Euler().setFromQuaternion(q,'YXZ').y;
   me.head.position.copy(head); me.head.quaternion.copy(q); me.head.visible = false; // hidden so it doesn't block your view
   me.body.position.copy(head).add(V(0,-0.33,0.1).applyAxisAngle(UP,heading)); me.body.rotation.y = heading;
-  hands.forEach((h,i) => { me.hands[i].position.copy(h.pos); if (h.grip && renderer.xr.isPresenting) h.grip.getWorldQuaternion(me.hands[i].quaternion); else me.hands[i].rotation.set(0,heading,0); });
+  hands.forEach((h,i) => { me.hands[i].position.copy(h.pos); if (h.grip && renderer.xr.isPresenting) h.grip.getWorldQuaternion(me.hands[i].quaternion).multiply(gripOffset[i]); else me.hands[i].rotation.set(0,heading,0); });
   poseArms(me);
 }
 function touchKeys(){
@@ -831,6 +942,7 @@ renderer.setAnimationLoop(() => {
   rig.updateMatrixWorld(true);
   if (needSpawn > 0) { if (--needSpawn === 0) spawn(); renderer.render(scene,camera); return; }
   if (renderer.xr.isPresenting) checkLampButton();
+  updateGibs(dt);
   if (state==='stomped') stompStep(dt);
   else if (renderer.xr.isPresenting) {
     const pad = hands[1].source?.gamepad, x = pad?.axes[2] || 0;
@@ -841,7 +953,7 @@ renderer.setAnimationLoop(() => {
   if (state==='stomped' && !renderer.xr.isPresenting) camera.rotation.set(pitch,yaw,0,'YXZ');
   if (rig.position.y < -20) spawn();
   grace -= dt;
-  updateMe(); updateMonsters(dt);
+  updateMe(); updateFingers(dt); updateMonsters(dt);
   if (state==='play') checkCaught();
   display.root.rotation.y += dt*0.6;
   const now = performance.now();
@@ -849,7 +961,7 @@ renderer.setAnimationLoop(() => {
   sendNet(dt);
   renderer.render(scene,camera);
 });
-window.__game = {screamSound,scream,audio,rig, camera, monsters, press, hands, me, get state(){return state}, spawn, vrMove, moveBody};
+window.__game = {setCurl,gibs,screamSound,scream,audio,rig, camera, monsters, press, hands, me, get state(){return state}, spawn, vrMove, moveBody};
 </script>
 </body>
 </html>
